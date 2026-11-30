@@ -5040,12 +5040,13 @@ function changeRoomThemeInModal(roomId, themeId) {
       .map(h => `<option value="${h}" ${String(hourVal) === String(h) ? 'selected' : ''}>${h}시</option>`).join('');
     const minOpts = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']
       .map(m => `<option value="${m}" ${String(minVal) === m ? 'selected' : ''}>${m}분</option>`).join('');
+    const captureAll = "if(typeof captureWsModalInputs==='function') captureWsModalInputs(); if(typeof captureRoomDayModalInputs==='function') captureRoomDayModalInputs(); if(typeof captureFixedModalInputs==='function') captureFixedModalInputs();";
 
     return `
       <div class="custom-time-box" style="${isError ? 'border-color:var(--no);background:var(--no-bg);' : ''}">
         <div class="custom-time-row">
           <select class="ampm-select" id="${prefix}Ampm"
-            onchange="if(typeof captureWsModalInputs==='function') captureWsModalInputs();">
+            onchange="${captureAll}">
             <option value="" ${!ampmVal ? 'selected' : ''}>선택</option>
             <option value="AM" ${ampmVal === 'AM' ? 'selected' : ''}>오전</option>
             <option value="PM" ${ampmVal === 'PM' ? 'selected' : ''}>오후</option>
@@ -5055,7 +5056,7 @@ function changeRoomThemeInModal(roomId, themeId) {
               id="${prefix}Hour" value="${escapeHtml(hourVal)}" placeholder="시"
               oninput="handle12HourTextInput(this)" />
             <select class="time-drop-select" aria-label="시 선택"
-              onchange="document.getElementById('${prefix}Hour').value = this.value; if(typeof captureWsModalInputs==='function') captureWsModalInputs();">
+              onchange="document.getElementById('${prefix}Hour').value = this.value; ${captureAll}">
               <option value="">시</option>
               ${hourOpts}
             </select>
@@ -5066,7 +5067,7 @@ function changeRoomThemeInModal(roomId, themeId) {
               id="${prefix}Min" value="${escapeHtml(minVal)}" placeholder="분"
               oninput="handleMinuteTextInput(this)" />
             <select class="time-drop-select" aria-label="분 선택"
-              onchange="document.getElementById('${prefix}Min').value = this.value; if(typeof captureWsModalInputs==='function') captureWsModalInputs();">
+              onchange="document.getElementById('${prefix}Min').value = this.value; ${captureAll}">
               <option value="">분</option>
               ${minOpts}
             </select>
