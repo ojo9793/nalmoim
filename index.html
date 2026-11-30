@@ -2083,15 +2083,27 @@
     return !!(state.features.multiProfile && prof && prof.privacyMode);
   }
 
+    function normalizeIsoDate(raw) {
+    if (!raw) return '';
+    const m = String(raw).trim().match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+    if (!m) return '';
+    return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  }
+
   function isWeeklyScheduleActiveOnDate(item, dateIso) {
-    if (item.startDate && dateIso < item.startDate) return false;
-    if (item.endDate && dateIso > item.endDate) return false;
+    const target = normalizeIsoDate(dateIso);
+    if (!target) return true;
+    const sDate = normalizeIsoDate(item.startDate);
+    const eDate = normalizeIsoDate(item.endDate);
+    if (sDate && target < sDate) return false;
+    if (eDate && target > eDate) return false;
     return true;
   }
 
   function isWeeklyScheduleExpired(item) {
-    if (!item.endDate) return false;
-    return item.endDate < getTodayInfo().iso;
+    const eDate = normalizeIsoDate(item.endDate);
+    if (!eDate) return false;
+    return eDate < getTodayInfo().iso;
   }
 
   function getOtherConfirmedMeetingsOnDate(dateIso, excludeRoomId = null) {
