@@ -1878,13 +1878,25 @@
     ids.forEach(id => subscribeSingleRoom(id));
   }
 
-  async function saveRoomToCloud(room) {
+ async function saveRoomToCloud(room, replaceUserScheduleKey = null) {
     const cleanRoom = normalizeRoomDoc(room);
     registerJoinedRoomId(cleanRoom.id);
     saveLocalUserState(true);
     if (!db) return;
     try {
-      await setDoc(doc(db, ROOMS_COLLECTION, cleanRoom.id), cleanRoom, { merge: true });
+      const roomRef = doc(db, ROOMS_COLLECTION, cleanRoom.id);
+      if (replaceUserScheduleKey) {
+        const snap = await getDoc(roomRef);
+        if (snap.exists()) {
+          const userMap = (cleanRoom.schedulesByUser && cleanRoom.schedulesByUser[replaceUserScheduleKey]) || {};
+          await updateDoc(roomRef, {
+            members: cleanRoom.members,
+            [`schedulesByUser.${replaceUserScheduleKey}`]: userMap
+          });
+          return;
+        }
+      }
+      await setDoc(roomRef, cleanRoom, { merge: true });
     } catch (e) {
       console.error('Firestore save error:', e);
       showToast('⚠️ 클라우드 저장 지연: 네트워크를 확인해 주세요.');
