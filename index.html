@@ -3220,9 +3220,37 @@
         };
       }
     });
-    state.hasUnsavedCalChanges = true;
+        state.hasUnsavedCalChanges = true;
     renderAll();
     showToast(`남은 미정 ${targets.length}일을 채웠습니다. [💾 저장하기]를 눌러 반영하세요!`);
+  }
+
+  function resetCurrentMonthInDraft(roomId) {
+    const room = state.rooms.find(r => r.id === roomId);
+    if (!room || !state.isEditingCalendar || !state.draftMyDayMap) return;
+
+    const y = state.calYear;
+    const m = state.calMonth;
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const pad = n => String(n).padStart(2, '0');
+
+    let clearedCount = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${y}-${pad(m)}-${pad(d)}`;
+      if (state.draftMyDayMap[iso]) {
+        delete state.draftMyDayMap[iso];
+        clearedCount++;
+      }
+    }
+
+    if (clearedCount === 0) {
+      showToast('이번 달에 초기화할 내 일정이 이미 비어 있습니다.');
+      return;
+    }
+
+    state.hasUnsavedCalChanges = true;
+    renderAll();
+    showToast(`🧹 ${y}년 ${m}월 일정 ${clearedCount}일을 초기화했습니다. [💾 저장하기]를 눌러 반영하세요!`);
   }
 
   function getAllScheduleTypes() {
