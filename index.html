@@ -3233,7 +3233,50 @@
     return getAllScheduleTypes().find(t => t.id === typeId) || DEFAULT_SCHEDULE_TYPES[0];
   }
 
-  function getEffectiveWeeklyBlocksForDow(targetDow, targetDateIso = null) {
+    function getEffectiveWeeklyBlocksForDow(targetDow, targetDateIso = null) {
+    if (!state.scheduleEnabled) return [];
+    const blocks = [];
+    const normTargetDate = targetDateIso ? normalizeIsoDate(targetDateIso) : null;
+
+    let prevDateIso = null;
+    if (normTargetDate) {
+      const [yy, mm, dd] = normTargetDate.split('-').map(Number);
+      const prevDt = new Date(yy, mm - 1, dd - 1);
+      prevDateIso = `${prevDt.getFullYear()}-${String(prevDt.getMonth() + 1).padStart(2, '0')}-${String(prevDt.getDate()).padStart(2, '0')}`;
+    }
+
+    (state.weeklySchedules || []).forEach(item => {
+      if (!normTargetDate && isWeeklyScheduleExpired(item)) return;
+
+      const dows = item.dows || [];
+      const sMin = timeToMinutes(item.start);
+      const eMin = timeToMinutes(item.end);
+      if (sMin === null || eMin === null) return;
+      const isOvernight = eMin <= sMin;
+
+      if (!isOvernight) {
+        if (dows.includes(targetDow)) {
+          if (!normTargetDate || isWeeklyScheduleActiveOnDate(item, normTargetDate)) {
+            blocks.push({ ...item, displayStart: item.start, displayEnd: item.end, startMin: sMin, endMin: eMin });
+          }
+        }
+      } else {
+        if (dows.includes(targetDow)) {
+          if (!normTargetDate || isWeeklyScheduleActiveOnDate(item, normTargetDate)) {
+            blocks.push({ ...item, displayStart: item.start, displayEnd: '24:00', startMin: sMin, endMin: 1440 });
+          }
+        }
+        const prevDow = (targetDow + 6) % 7;
+        if (dows.includes(prevDow) && eMin > 0) {
+          if (!normTargetDate || isWeeklyScheduleActiveOnDate(item, prevDateIso)) {
+            blocks.push({ ...item, displayStart: '00:00', displayEnd: item.end, startMin: 0, endMin: eMin });
+          }
+        }
+      }
+    });
+    blocks.sort((a, b) => a.startMin - b.startMin);
+    return blocks;
+  }
     if (!state.scheduleEnabled) return [];
     const blocks = [];
     (state.weeklySchedules || []).forEach(item => {
