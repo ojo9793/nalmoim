@@ -3305,38 +3305,6 @@
     blocks.sort((a, b) => a.startMin - b.startMin);
     return blocks;
   }
-    if (!state.scheduleEnabled) return [];
-    const blocks = [];
-    (state.weeklySchedules || []).forEach(item => {
-      if (targetDateIso) {
-        if (!isWeeklyScheduleActiveOnDate(item, targetDateIso)) return;
-      } else {
-        if (isWeeklyScheduleExpired(item)) return;
-      }
-
-      const dows = item.dows || [];
-      const sMin = timeToMinutes(item.start);
-      const eMin = timeToMinutes(item.end);
-      if (sMin === null || eMin === null) return;
-      const isOvernight = eMin <= sMin;
-
-      if (!isOvernight) {
-        if (dows.includes(targetDow)) {
-          blocks.push({ ...item, displayStart: item.start, displayEnd: item.end, startMin: sMin, endMin: eMin });
-        }
-      } else {
-        if (dows.includes(targetDow)) {
-          blocks.push({ ...item, displayStart: item.start, displayEnd: '24:00', startMin: sMin, endMin: 1440 });
-        }
-        const prevDow = (targetDow + 6) % 7;
-        if (dows.includes(prevDow) && eMin > 0) {
-          blocks.push({ ...item, displayStart: '00:00', displayEnd: item.end, startMin: 0, endMin: eMin });
-        }
-      }
-    });
-    blocks.sort((a, b) => a.startMin - b.startMin);
-    return blocks;
-  }
 
   function applyProfileScheduleToDraft(roomId) {
     const room = state.rooms.find(r => r.id === roomId);
