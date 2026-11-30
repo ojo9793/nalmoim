@@ -5244,8 +5244,8 @@ roomDayModalState.startAmpm = '';
     const title = (wsModalState.title || '').trim();
     const start = combine12PartsTo24(wsModalState.startAmpm, wsModalState.startHour, wsModalState.startMin);
     const end = combine12PartsTo24(wsModalState.endAmpm, wsModalState.endHour, wsModalState.endMin);
-    const startDate = (wsModalState.startDate || '').trim();
-    const endDate = (wsModalState.endDate || '').trim();
+        const startDate = normalizeIsoDate(wsModalState.startDate);
+    const endDate = normalizeIsoDate(wsModalState.endDate);
 
     const invalid = {};
     if (!title) invalid.title = true;
