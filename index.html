@@ -3452,6 +3452,7 @@
         <div class="cal-grid">${cellsHtml}</div>
 
         ${!editing ? `
+                ${!editing ? `
           <div class="mt-10">
             <button class="btn btn-primary" style="width:100%;" onclick="enterCalendarEditMode('${room.id}')">✏️ 내 일정 수정하기</button>
           </div>
@@ -3462,6 +3463,9 @@
             </button>
             <button class="btn btn-outline btn-sm" style="width:100%;" onclick="applyProfileScheduleToDraft('${room.id}')">
               🔄 내 일정 자동 반영 (전일 X · 시간제 △ 병합 덮어쓰기)
+            </button>
+            <button class="btn btn-danger btn-sm" style="width:100%;" onclick="resetCurrentMonthInDraft('${room.id}')">
+              🧹 이번 달 내 일정 초기화
             </button>
           </div>
         `}
