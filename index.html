@@ -3784,6 +3784,7 @@ roomDayModalState.startAmpm = '';
             <div class="mb-6">
               <div class="xs muted mb-4">종료 시간</div>
               ${renderCustomTimeSelectorHtml('rdEnd', roomDayModalState.endAmpm, roomDayModalState.endHour, roomDayModalState.endMin)}
+              <div class="xs muted mt-6">※ 당일(00:00~24:00) 기준이며, 밤 12시(자정) 종료는 <b>오전 12:00</b>으로 선택하세요.</div>
             </div>
 
             <div class="btn-grid-2 mb-6">
@@ -5193,10 +5194,12 @@ function changeRoomThemeInModal(roomId, themeId) {
         ${renderCustomTimeSelectorHtml('wsStart', wsModalState.startAmpm, wsModalState.startHour, wsModalState.startMin, !!inv.start)}
       </div>
 
-      <div class="mb-8">
+     <div class="mb-8">
         <div class="xs fw-700 mb-4">종료 시간 * <span class="muted">(시작보다 이르면 익일 종료)</span></div>
         ${renderCustomTimeSelectorHtml('wsEnd', wsModalState.endAmpm, wsModalState.endHour, wsModalState.endMin, !!inv.end)}
+        <div class="xs muted mt-6">※ 밤 12시(자정) 종료는 <b>오전 12:00</b>으로 선택하면 당일 24:00까지 반영됩니다.</div>
       </div>
+```[cite: 4]
 
       <div class="mb-8">
         <div class="xs fw-700 mb-4">📅 반복 기간 설정 (선택 · 비우면 무기한 반복)</div>
@@ -6378,15 +6381,14 @@ function changeRoomThemeInModal(roomId, themeId) {
       polls: []
     };
 
-    if (pin) state.unlockedRooms[roomId] = true;
+   if (pin) state.unlockedRooms[roomId] = true;
     state.rooms.unshift(newRoom);
-    registerJoinedRoomId(roomId);
+    await saveRoomToCloud(newRoom);
     closeModal();
     enterRoom(roomId, 'calendar');
-    await saveRoomToCloud(newRoom);
     showToast(`🎉 '${name}' 모임 방이 생성되었습니다!`);
   }
-
+  
   function openRoomProfileSwitchModal(roomId) {
     const room = state.rooms.find(r => r.id === roomId);
     if (!room) return;
