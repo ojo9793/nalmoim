@@ -4003,6 +4003,18 @@ ${state.features.advancedCustom ? `
     showToast('✅ 모임 방 정보가 저장되었습니다!');
   }
 
+function changeRoomThemeInModal(roomId, themeId) {
+    if (!themeId) {
+      delete state.roomThemes[roomId];
+    } else {
+      state.roomThemes[roomId] = themeId;
+    }
+    state.themeMode = 'per_target';
+    saveLocalUserState();
+    renderAll();
+    showToast('🎨 이 방 전용 색상 테마가 적용되었습니다!');
+  }
+  
   async function convertRegularToShort(roomId) {
     const room = state.rooms.find(r => r.id === roomId);
     if (!room) return;
@@ -5031,7 +5043,8 @@ ${state.features.advancedCustom ? `
     return `
       <div class="custom-time-box" style="${isError ? 'border-color:var(--no);background:var(--no-bg);' : ''}">
         <div class="custom-time-row">
-          <select class="ampm-select" id="${prefix}Ampm">
+          <select class="ampm-select" id="${prefix}Ampm"
+            onchange="if(typeof captureWsModalInputs==='function') captureWsModalInputs();">
             <option value="" ${!ampmVal ? 'selected' : ''}>선택</option>
             <option value="AM" ${ampmVal === 'AM' ? 'selected' : ''}>오전</option>
             <option value="PM" ${ampmVal === 'PM' ? 'selected' : ''}>오후</option>
@@ -5041,7 +5054,7 @@ ${state.features.advancedCustom ? `
               id="${prefix}Hour" value="${escapeHtml(hourVal)}" placeholder="시"
               oninput="handle12HourTextInput(this)" />
             <select class="time-drop-select" aria-label="시 선택"
-              onchange="document.getElementById('${prefix}Hour').value = this.value;">
+              onchange="document.getElementById('${prefix}Hour').value = this.value; if(typeof captureWsModalInputs==='function') captureWsModalInputs();">
               <option value="">시</option>
               ${hourOpts}
             </select>
@@ -5052,7 +5065,7 @@ ${state.features.advancedCustom ? `
               id="${prefix}Min" value="${escapeHtml(minVal)}" placeholder="분"
               oninput="handleMinuteTextInput(this)" />
             <select class="time-drop-select" aria-label="분 선택"
-              onchange="document.getElementById('${prefix}Min').value = this.value;">
+              onchange="document.getElementById('${prefix}Min').value = this.value; if(typeof captureWsModalInputs==='function') captureWsModalInputs();">
               <option value="">분</option>
               ${minOpts}
             </select>
@@ -6699,6 +6712,7 @@ ${state.features.advancedCustom ? `
     toggleManualArchiveShortRoom,
     openRoomManageModal,
     saveRoomManageSettings,
+    changeRoomThemeInModal,
     convertRegularToShort,
     deleteRoomConfirm,
     executeDeleteRoom,
