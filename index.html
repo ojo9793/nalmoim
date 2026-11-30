@@ -3169,7 +3169,7 @@
     state.hasUnsavedCalChanges = false;
     renderAll();
 
-    await saveRoomToCloud(room);
+    await saveRoomToCloud(room, pKey);
     if (!silent) {
       showToast('☁️ 내 일정이 저장되어 모든 참여자에게 실시간 공유됩니다!');
     }
