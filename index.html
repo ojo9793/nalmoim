@@ -4943,11 +4943,11 @@ roomDayModalState.startAmpm = '';
         isCopy: !!isCopy,
         title: existing.title,
         typeId: existing.typeId || 'lecture',
-        dows: [],        // 수정·복사 시에도 요일은 미선택 상태로 열림
-        startAmpm: '',   // 오전/오후 미선택 상태로 열림
+        dows: [...(existing.dows || [])],
+        startAmpm: sParts.ampm,
         startHour: sParts.hour12,
         startMin: sParts.min,
-        endAmpm: '',     // 오전/오후 미선택 상태로 열림
+        endAmpm: eParts.ampm,
         endHour: eParts.hour12,
         endMin: eParts.min,
         startDate: existing.startDate || '',
