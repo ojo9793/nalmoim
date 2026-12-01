@@ -1692,7 +1692,7 @@
       try {
         const liveRooms = state.rooms;
         const mergedRoomIds = Array.from(new Set([...(state.joinedRoomIds || []), ...(remote.joinedRoomIds || [])]));
-        state = {
+        window.state = {
           ...state,
           ...remote,
           joinedRoomIds: mergedRoomIds,
@@ -1758,7 +1758,7 @@
         const remote = snap.data();
         const liveRooms = state.rooms;
         const mergedRoomIds = Array.from(new Set([...(state.joinedRoomIds || []), ...(remote.joinedRoomIds || [])]));
-        state = {
+        window.state = {
           ...state,
           ...remote,
           joinedRoomIds: mergedRoomIds,
