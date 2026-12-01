@@ -4315,14 +4315,24 @@ function leaveRoomConfirm(roomId) {
   /* =========================================================
      4. 후보 · 확정 탭 & 전원 가능 시간대(골든 타임) 계산 + 투표
      ========================================================= */
+function getIncludedMembersForRoom(room) {
+    const members = room.members || [];
+    if (members.length === 0) return [];
+    const excluded = (state.excludedMemberIdsByRoom && state.excludedMemberIdsByRoom[room.id]) || [];
+    if (excluded.length === 0) return members;
+    const filtered = members.filter(m => !excluded.includes(m.id));
+    return filtered.length > 0 ? filtered : members;
+  }
+
   function computeCommonFreeTimeForDate(room, dateIso) {
-    const total = room.members.length;
+    const targetMembers = getIncludedMembersForRoom(room);
+    const total = targetMembers.length;
     if (total === 0) return { isAllFree: false, intervals: [], text: '' };
     const pKey = getParticipantKeyForRoom(room.id);
 
     let commonFree = [{ start: 0, end: 1440 }];
 
-    for (const mem of room.members) {
+    for (const mem of targetMembers) {
       let memStatus = null;
       let memFree = null;
 
@@ -4418,6 +4428,7 @@ function leaveRoomConfirm(roomId) {
   function computeRoomCandidates(room) {
     const todayIso = getTodayInfo().iso;
     const pKey = getParticipantKeyForRoom(room.id);
+    const targetMembers = getIncludedMembersForRoom(room);
     const dateSet = new Set();
     const myMap = getMyDayMapForRoom(room);
     Object.keys(myMap).forEach(d => { if (d >= todayIso) dateSet.add(d); });
@@ -4436,7 +4447,7 @@ function leaveRoomConfirm(roomId) {
       let noCount = 0;
       const memberDetails = [];
 
-      room.members.forEach(mem => {
+      targetMembers.forEach(mem => {
         if (mem.id === pKey) {
           const eff = getMyEffectiveDayStatus(room, iso, false);
           if (eff.status === 'O') okCount++;
