@@ -4501,8 +4501,12 @@ function getIncludedMembersForRoom(room) {
 
   function renderRoomCandidatesView(room) {
     const e = state.emojis;
-    const total = room.members.length;
-    const pendingMembers = room.members.filter(m => !m.submitted);
+    const allMembers = room.members || [];
+    const includedMembers = getIncludedMembersForRoom(room);
+    const includedIdSet = new Set(includedMembers.map(m => m.id));
+    const total = includedMembers.length;
+    const hasExcluded = total < allMembers.length;
+    const pendingMembers = includedMembers.filter(m => !m.submitted);
     const candidates = computeRoomCandidates(room);
     const pinnedDates = room.pinnedDates || [];
 
@@ -4513,6 +4517,27 @@ function getIncludedMembersForRoom(room) {
     });
 
     return `
+      <div class="card">
+        <div class="card-header" style="margin-bottom:6px;">
+          <div class="card-title">👥 일정 계산 포함 인원 (${total}/${allMembers.length}명)</div>
+          ${hasExcluded ? `<button class="btn btn-soft btn-xs" onclick="resetCandidateMemberFilter('${room.id}')">↺ 전체 선택</button>` : ''}
+        </div>
+        <div class="xs muted mb-8">버튼을 눌러 특정 멤버를 계산에서 제외하거나 다시 포함해 보세요.</div>
+        <div class="btn-row">
+          ${allMembers.map(m => {
+            const isChecked = includedIdSet.has(m.id);
+            return `
+              <button type="button"
+                class="btn btn-xs ${isChecked ? 'btn-primary' : 'btn-ghost'}"
+                style="${isChecked ? '' : 'opacity:0.55;text-decoration:line-through;'}"
+                onclick="toggleCandidateMemberFilter('${room.id}', '${m.id}')">
+                ${isChecked ? '✓' : '✕'} ${escapeHtml(m.emoji || '👤')} ${escapeHtml(m.name)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
       ${state.features.reminderFilter && pendingMembers.length > 0 ? `
         <div class="card" style="border-left:4px solid var(--maybe);">
           <div class="card-header">
