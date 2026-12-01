@@ -1702,6 +1702,7 @@ var state = window.state;
           draftMyDayMap: state.draftMyDayMap,
           hasUnsavedCalChanges: state.hasUnsavedCalChanges
         };
+        state = window.state;
         saveLocalUserState(true);
         syncJoinedRoomsSubscriptions();
         renderAll();
@@ -1765,6 +1766,7 @@ var state = window.state;
           joinedRoomIds: mergedRoomIds,
           rooms: liveRooms
         };
+        state = window.state;
         saveLocalUserState(true);
         syncJoinedRoomsSubscriptions();
       }
