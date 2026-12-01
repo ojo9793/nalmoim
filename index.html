@@ -4520,7 +4520,7 @@ function getIncludedMembersForRoom(room) {
       <div class="card">
         <div class="card-header" style="margin-bottom:6px;">
           <div class="card-title">👥 일정 계산 포함 인원 (${total}/${allMembers.length}명)</div>
-          ${hasExcluded ? `<button class="btn btn-soft btn-xs" onclick="resetCandidateMemberFilter('${room.id}')">↺ 전체 선택</button>` : ''}
+          ${hasExcluded ? `<button type="button" class="btn btn-soft btn-xs" data-room-id="${escapeHtml(room.id)}" onclick="resetCandidateMemberFilter(this.dataset.roomId)">↺ 전체 선택</button>` : ''}
         </div>
         <div class="xs muted mb-8">버튼을 눌러 특정 멤버를 계산에서 제외하거나 다시 포함해 보세요.</div>
         <div class="btn-row">
@@ -4530,7 +4530,9 @@ function getIncludedMembersForRoom(room) {
               <button type="button"
                 class="btn btn-xs ${isChecked ? 'btn-primary' : 'btn-ghost'}"
                 style="${isChecked ? '' : 'opacity:0.55;text-decoration:line-through;'}"
-                onclick="toggleCandidateMemberFilter('${room.id}', '${m.id}')">
+                data-room-id="${escapeHtml(room.id)}"
+                data-member-id="${escapeHtml(m.id)}"
+                onclick="toggleCandidateMemberFilter(this.dataset.roomId, this.dataset.memberId)">
                 ${isChecked ? '✓' : '✕'} ${escapeHtml(m.emoji || '👤')} ${escapeHtml(m.name)}
               </button>
             `;
