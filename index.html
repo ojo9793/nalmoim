@@ -4728,6 +4728,36 @@ function getIncludedMembersForRoom(room) {
     renderAll();
   }
 
+function toggleCandidateMemberFilter(roomId, memberId) {
+    const room = state.rooms.find(r => r.id === roomId);
+    if (!room) return;
+    if (!state.excludedMemberIdsByRoom) state.excludedMemberIdsByRoom = {};
+    const currentExcluded = [...(state.excludedMemberIdsByRoom[roomId] || [])];
+    const idx = currentExcluded.indexOf(memberId);
+
+    if (idx >= 0) {
+      currentExcluded.splice(idx, 1);
+    } else {
+      const remainingCount = (room.members || []).filter(m => !currentExcluded.includes(m.id) && m.id !== memberId).length;
+      if (remainingCount < 1) {
+        showToast('⚠️ 최소 1명 이상은 일정 계산에 포함되어야 합니다.');
+        return;
+      }
+      currentExcluded.push(memberId);
+    }
+
+    state.excludedMemberIdsByRoom[roomId] = currentExcluded;
+    renderAll();
+  }
+
+  function resetCandidateMemberFilter(roomId) {
+    if (state.excludedMemberIdsByRoom) {
+      delete state.excludedMemberIdsByRoom[roomId];
+    }
+    renderAll();
+    showToast('👥 모든 멤버가 일정 계산에 다시 포함되었습니다.');
+  }
+  
   async function togglePinCandidate(roomId, dateIso, suggestedTime = '') {
     const room = state.rooms.find(r => r.id === roomId);
     if (!room) return;
