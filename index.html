@@ -1566,7 +1566,8 @@
   }
 
   window.state = loadLocalUserState();
-
+var state = window.state;
+  
   function getParticipantKeyForRoom(roomId) {
     if (!state.features.multiProfile) return state.userId;
     const pid = state.roomProfileMap[roomId] || state.activeProfileId;
