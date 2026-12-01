@@ -4070,6 +4070,82 @@ function changeRoomThemeInModal(roomId, themeId) {
     showToast('🗑️ 모임 방이 삭제되었습니다.');
   }
 
+function leaveRoomConfirm(roomId) {
+    const room = state.rooms.find(r => r.id === roomId);
+    if (!room) return;
+    openModal(`
+      <div class="card-header">
+        <div class="card-title">🚪 모임 방 나가기 확인</div>
+        <button class="btn btn-ghost btn-xs" onclick="closeModal()">취소</button>
+      </div>
+      <div class="small muted mb-10" style="line-height:1.55;">
+        <b>${escapeHtml(room.name)}</b> 방에서 나가시겠습니까?<br>
+        방은 다른 멤버들을 위해 유지되며, <b>이 방에 등록된 내 일정과 투표 기록은 자동으로 삭제</b>됩니다.
+      </div>
+      <div class="btn-grid-2">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal()">취소</button>
+        <button class="btn btn-danger btn-sm" onclick="executeLeaveRoom('${room.id}')">네, 나갑니다</button>
+      </div>
+    `, true);
+  }
+
+  async function executeLeaveRoom(roomId) {
+    const room = state.rooms.find(r => r.id === roomId);
+    const pKey = getParticipantKeyForRoom(roomId);
+    const myKeys = Array.from(new Set([pKey, state.userId].filter(Boolean)));
+
+    if (room) {
+      room.members = (room.members || []).filter(m => !myKeys.includes(m.id));
+      if (room.schedulesByUser) {
+        myKeys.forEach(k => delete room.schedulesByUser[k]);
+      }
+      if (Array.isArray(room.polls)) {
+        room.polls.forEach(poll => {
+          if (Array.isArray(poll.voters)) {
+            poll.voters = poll.voters.filter(v => !myKeys.includes(v));
+          }
+        });
+      }
+    }
+
+    if (roomUnsubscribers[roomId]) {
+      roomUnsubscribers[roomId]();
+      delete roomUnsubscribers[roomId];
+    }
+
+    state.rooms = state.rooms.filter(r => r.id !== roomId);
+    state.joinedRoomIds = (state.joinedRoomIds || []).filter(id => id !== roomId);
+    delete state.roomProfileMap[roomId];
+    delete state.unlockedRooms[roomId];
+    if (state.excludedMemberIdsByRoom) delete state.excludedMemberIdsByRoom[roomId];
+    if (state.selectedRoomId === roomId) state.selectedRoomId = null;
+
+    saveLocalUserState();
+    closeModal();
+    renderAll();
+
+    if (db && room) {
+      try {
+        const roomRef = doc(db, ROOMS_COLLECTION, roomId);
+        const snap = await getDoc(roomRef);
+        if (snap.exists()) {
+          const updatePayload = {
+            members: room.members,
+            polls: room.polls || []
+          };
+          myKeys.forEach(k => {
+            updatePayload[`schedulesByUser.${k}`] = deleteField();
+          });
+          await updateDoc(roomRef, updatePayload);
+        }
+      } catch (e) {
+        console.error('Leave room sync error:', e);
+      }
+    }
+
+    showToast('🚪 모임 방에서 나갔으며 내 일정이 자동 삭제되었습니다.');
+  }
+  
   function openRoomNoticeModal(roomId) {
     const room = state.rooms.find(r => r.id === roomId);
     if (!room) return;
