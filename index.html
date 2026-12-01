@@ -3992,6 +3992,7 @@ ${state.features.advancedCustom ? `
         `).join('')}
       </div>
 
+<button class="btn btn-outline btn-sm mb-6" style="width:100%;" onclick="leaveRoomConfirm('${room.id}')">🚪 모임 방 나가기 (내 일정 자동 삭제)</button>
       <button class="btn btn-danger btn-sm" style="width:100%;" onclick="deleteRoomConfirm('${room.id}')">🗑️ 이 모임 방 완전히 삭제</button>
     `);
   }
